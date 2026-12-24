@@ -26,6 +26,12 @@ test('toda pista gerada pode ser vencida sem tropeçar, inclusive na velocidade 
   }
 });
 
+test('o robô reconhece uma parede sem saída', () => {
+  const run = createRun(options(1));
+  run.obstacles = LANES.map((lane, id) => ({ id, kind: 'chair', lane, start: 10, length: 1.7, bottom: 0, top: 2.1, width: 1.6, approach: 0, variant: 0, passed: false }));
+  assert.equal(planAction(run), undefined);
+});
+
 test('nunca há três bloqueios lado a lado e o tempo de reação tem piso', () => {
   const heavy = new Set(['chair', 'cabinet', 'train']);
   for (let seed = 100; seed < 160; seed++) {

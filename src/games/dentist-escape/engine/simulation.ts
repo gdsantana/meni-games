@@ -136,6 +136,8 @@ function crash(state: RunState, obstacle: Obstacle) {
   else caught(state);
 }
 
+const isTrain = (o: Obstacle) => o.kind === 'train' || o.kind === 'ramp';
+
 function surfaceHeight(o: Obstacle, start: number, distance: number): number {
   return o.kind === 'ramp' ? o.top * Math.min(1, Math.max(0, (distance - start) / o.length)) : o.top;
 }
@@ -157,7 +159,7 @@ function collide(state: RunState, previousDistance: number, previousX: number) {
     const height = player.roll > 0 ? PLAYER.rollHeight : PLAYER.height;
     const top = surfaceHeight(o, start, distance);
     if (player.y >= top - 0.05 || player.y + height <= o.bottom) continue;
-    const solid = o.kind === 'train' || o.kind === 'ramp';
+    const solid = isTrain(o);
     if (solid && player.y >= top - STEP_UP) continue;
 
     const wasBeside = overlapsLength(o, obstacleStart(o, previousDistance), previousDistance) && !overlapsLane(o, previousX);
@@ -188,7 +190,9 @@ function groundHeight(state: RunState): number {
     const start = obstacleStart(o, distance);
     if (!overlapsLength(o, start, distance) || !overlapsLane(o, player.x)) continue;
     const top = surfaceHeight(o, start, distance);
-    if (player.y >= top - STEP_UP) ground = Math.max(ground, top);
+    // Trens perdoam uma chegada um pouco baixa; subir em móveis exige o super pulo.
+    const reach = isTrain(o) ? STEP_UP : 0.05;
+    if (player.y >= top - reach) ground = Math.max(ground, top);
   }
   return ground;
 }

@@ -47,6 +47,21 @@ test('bater de frente em algo pesado encerra a corrida', () => {
   assert.ok(runTo(run, 30).includes('caught'));
 });
 
+test('um pulo normal não passa por cima de móveis; o super pulo passa', () => {
+  // Em qualquer instante do pulo, a cadeira continua sendo um obstáculo.
+  for (let start = 5; start <= 9; start += 0.25) {
+    const run = emptyRun(['chair', 0, start]);
+    act(run, 'up');
+    const events = runTo(run, 14);
+    assert.ok(events.includes('caught') || events.includes('stumble'), `passou pela cadeira a ${start} m`);
+  }
+  const boosted = emptyRun(['chair', 0, 6]);
+  boosted.powers.shoes = 5;
+  act(boosted, 'up');
+  const events = runTo(boosted, 14);
+  assert.ok(!events.includes('caught') && !events.includes('stumble'));
+});
+
 test('entrar na lateral de um trem devolve para a faixa e conta como tropeço', () => {
   const run = emptyRun(['train', 1, 5]);
   runTo(run, 9); act(run, 'right');
