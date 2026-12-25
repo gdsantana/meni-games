@@ -5,10 +5,10 @@ Jogos leves para uma pausa no dia. Aplicação mobile-first em português brasil
 | Jogo | Rota | Tipo |
 | --- | --- | --- |
 | Fuga da Cárie | `/games/cavity-escape` | Corrida infinita 3D (three.js) |
+| Doce Traço | `/games/doce-traco` | Quebra-cabeça de física (canvas 2D) |
 | Sudoku | `/games/sudoku` | Quebra-cabeça |
 | Jogos de lógica | `/games/logic` | Quebra-cabeça |
 | Caça-palavras | `/games/word-search` | Quebra-cabeça |
-| Doce Traço | `/games/doce-traco` | Quebra-cabeça de física (canvas 2D) |
 
 ## Executar
 

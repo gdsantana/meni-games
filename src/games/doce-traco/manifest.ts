@@ -1,5 +1,6 @@
 import { Coffee } from 'lucide-react';
 import type { GameManifest } from '@/platform/catalog/types';
+import { CoverPreview } from './components/CoverPreview';
 
 export const manifest: GameManifest = {
   id: 'doce-traco',
@@ -9,6 +10,7 @@ export const manifest: GameManifest = {
   category: 'puzzle',
   icon: Coffee,
   accent: 'mint',
+  preview: CoverPreview,
   themeColor: '#0f4a50',
   immersive: true,
 };

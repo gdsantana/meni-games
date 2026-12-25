@@ -6,7 +6,7 @@ import { manifest as wordSearch } from '@/games/word-search/manifest';
 import type { GameCategory, GameManifest } from './types';
 
 /** Catálogo da plataforma, na ordem em que os jogos aparecem na home. */
-export const games: readonly GameManifest[] = [cavityEscape, sudoku, logic, wordSearch, doceTraco];
+export const games: readonly GameManifest[] = [cavityEscape, doceTraco, sudoku, logic, wordSearch];
 
 export const categories: readonly { id: GameCategory; name: string }[] = [
   { id: 'action', name: 'Para se mexer' },
