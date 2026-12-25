@@ -9,6 +9,7 @@ import type { ComponentType } from 'react';
  */
 const loaders: Record<string, ComponentType> = {
   'cavity-escape': dynamic(() => import('@/games/cavity-escape'), { ssr: false, loading: () => <p role="status" className="grid min-h-dvh place-items-center bg-[#ffd9e6] font-bold text-[#3a2140]">Chamando a Fada do Dente…</p> }),
+  'doce-traco': dynamic(() => import('@/games/doce-traco')),
   logic: dynamic(() => import('@/games/logic')),
   sudoku: dynamic(() => import('@/games/sudoku')),
   'word-search': dynamic(() => import('@/games/word-search')),

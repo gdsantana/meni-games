@@ -1,0 +1,160 @@
+/* Tudo fica sob .dt-shell: no Next.js o CSS de um jogo continua carregado ao ir para outra página. */
+.dt-shell {
+  color-scheme: dark;
+  --wall: #0f4a50;
+  --deep: #0b3a3f;
+  --button: #1c656b;
+  --press: #27797f;
+  --soft: #b9d8d6;
+  --cream: #fff6e6;
+  --ink: #0b3337;
+  --caramel: #ffb454;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: none;
+  background: var(--wall);
+  color: var(--cream);
+  font: 400 18px/1.3 "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.dt-shell[data-theme=natal] { --wall: #571a2b; --deep: #43111f; --button: #b9506a; --press: #cc6a82; --soft: #eec3cb; }
+.dt-shell [hidden] { display: none !important; }
+
+/* A página atrás do jogo não rola nem aparece nas bordas. */
+html:has(.dt-shell) { overflow: hidden; background: #0f4a50; }
+html:has(.dt-shell[data-theme=natal]) { background: #571a2b; }
+
+.dt-shell canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+.dt-shell > header {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  left: 50%;
+  width: min(100%, max(var(--stage-w, 100%), 360px));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.dt-shell h1 { flex: 1; white-space: nowrap; min-width: 0; margin: 0 0 0 4px; font-size: 22px; line-height: 1.05; font-weight: 400; }
+.dt-shell h1 span { display: block; }
+
+.dt-shell button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+.dt-shell button:focus-visible { outline: 3px solid var(--caramel); outline-offset: 2px; }
+.dt-shell header button {
+  width: 46px;
+  height: 46px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--button);
+  pointer-events: auto;
+}
+.dt-shell header button[aria-pressed=true] { background: var(--caramel); color: var(--ink); }
+#dt-speed { padding: 0; font-size: 18px; }
+.dt-shell header button:active { background: var(--press); }
+.dt-shell header button:disabled { opacity: .4; cursor: default; }
+.dt-shell svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.dt-shell .stars { display: inline-flex; gap: 1px; vertical-align: -2px; }
+.dt-shell .stars svg { width: 1em; height: 1em; stroke: none; fill: currentColor; opacity: .28; transition: opacity .25s; }
+.dt-shell .stars svg.on { fill: var(--star, var(--caramel)); opacity: 1; }
+#dt-stars { margin-top: 2px; font-size: 16px; line-height: 1; }
+
+#dt-gravity {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  translate: -50% -50%;
+  padding: 13px;
+  border-radius: 50%;
+  background: var(--caramel);
+  color: var(--ink);
+  box-shadow: 0 4px 0 #b9741f;
+  transition: rotate .25s;
+}
+#dt-gravity:active { box-shadow: none; }
+#dt-gravity.up { rotate: 180deg; box-shadow: 0 -4px 0 #b9741f; }
+
+#dt-hint {
+  position: absolute;
+  max-width: 7.6em;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+#dt-hint.gone { opacity: 0; }
+
+#dt-fps {
+  position: absolute;
+  left: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  font: 13px/1.3 ui-monospace, monospace;
+  pointer-events: none;
+}
+
+#dt-win, #dt-lose {
+  position: absolute;
+  left: 50%;
+  top: 27%;
+  translate: -50% 0;
+  width: min(280px, calc(100% - 48px));
+  padding: 22px 22px 24px;
+  border-radius: 26px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 10px 0 var(--deep);
+  animation: dt-pop .32s cubic-bezier(.2, 1.5, .5, 1);
+}
+#dt-win h2, #dt-lose h2 { margin: 0; font-size: 42px; line-height: 1.05; font-weight: 400; }
+#dt-win p, #dt-lose p { margin: 6px 0 16px; line-height: 1.25; }
+#dt-win-stars { margin-top: 6px; font-size: 52px; --star: #f59a23; }
+#dt-win-stars svg.on { animation: dt-pop .4s cubic-bezier(.2, 1.7, .5, 1) backwards; }
+#dt-win-stars svg:nth-child(1) { animation-delay: .15s; }
+#dt-win-stars svg:nth-child(2) { animation-delay: .35s; }
+#dt-win-stars svg:nth-child(3) { animation-delay: .55s; }
+#dt-win button, #dt-lose button { width: 100%; min-height: 52px; border-radius: 26px; background: var(--caramel); font-size: 21px; }
+#dt-win button:active, #dt-lose button:active { background: #f59f33; }
+#dt-win #dt-again { margin-top: 8px; min-height: 46px; background: none; font-size: 18px; }
+#dt-win #dt-again:active { background: #f1e2c6; }
+
+#dt-levels { position: absolute; inset: 0; overflow-y: auto; background: var(--deep); touch-action: pan-y; overscroll-behavior: contain; }
+#dt-levels > div {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+#dt-levels header { position: sticky; top: 0; z-index: 1; background: var(--deep); display: flex; align-items: center; min-height: 46px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 6px; }
+#dt-levels header a { display: grid; place-items: center; width: 46px; height: 46px; margin-right: 6px; border-radius: 50%; color: inherit; }
+#dt-levels header a svg { width: 24px; }
+#dt-levels header a:active { background: var(--button); }
+.dt-shell a:focus-visible { outline: 3px solid var(--caramel); outline-offset: 2px; }
+#dt-levels h2 { flex: 1; white-space: nowrap; margin: 0; font-size: 26px; font-weight: 400; }
+#dt-sound { display: flex; gap: 8px; margin: 8px 0 0 8px; }
+#dt-sound button { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--button); font-size: 16px; }
+#dt-sound button::after { content: ": sim"; }
+#dt-sound button[aria-pressed=false] { background: none; box-shadow: inset 0 0 0 2px var(--button); color: var(--soft); }
+#dt-sound button[aria-pressed=false]::after { content: ": não"; }
+#dt-levels h3 { margin: 18px 0 0 8px; font-size: 19px; font-weight: 400; color: var(--soft); }
+#dt-levels ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+#dt-levels li button { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 10px 2px 8px; border-radius: 18px; background: none; }
+#dt-levels li button:active { background: var(--wall); }
+#dt-levels li button[aria-current] { background: var(--button); }
+#dt-levels li button > svg { width: 74px; margin-bottom: 6px; stroke: none; }
+#dt-levels li text { font-size: 25px; fill: var(--ink); text-anchor: middle; }
+#dt-total .stars { align-items: center; gap: 4px; }
+#dt-total { margin-right: 14px; font-size: 17px; color: var(--caramel); }
+#dt-levels li .stars { margin-top: 3px; font-size: 17px; }
+#dt-levels li b { font-weight: 400; font-size: 15px; line-height: 1.15; }
+#dt-rotate { display: none; position: absolute; inset: 0; place-items: center; background: var(--deep); font-size: 24px; text-align: center; }
+@media (orientation: landscape) and (max-height: 480px) { #dt-rotate { display: grid; } }
+@keyframes dt-pop { from { scale: .7; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #dt-win, #dt-lose, #dt-win-stars svg.on { animation: none; } #dt-hint, #dt-gravity { transition: none; } }

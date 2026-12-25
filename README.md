@@ -8,6 +8,7 @@ Jogos leves para uma pausa no dia. Aplicação mobile-first em português brasil
 | Sudoku | `/games/sudoku` | Quebra-cabeça |
 | Jogos de lógica | `/games/logic` | Quebra-cabeça |
 | Caça-palavras | `/games/word-search` | Quebra-cabeça |
+| Doce Traço | `/games/doce-traco` | Quebra-cabeça de física (canvas 2D) |
 
 ## Executar
 
@@ -22,6 +23,7 @@ pnpm lint      # análise estática
 pnpm typecheck # TypeScript
 pnpm test      # testes dos motores e do catálogo
 pnpm assets:cavity-escape  # regera os modelos 3D da Fuga da Cárie
+pnpm e2e:doce-traco         # vence as fases do Doce Traço num navegador
 ```
 
 ## Stack e arquitetura
@@ -81,6 +83,28 @@ Corrida infinita em três faixas: uma criança foge do Monstro da Cárie. A Dra.
 
 **Progresso.** Chave `meni-games:cavity-escape` no `localStorage`. Em desenvolvimento, `window.cavityEscape` expõe o jogo para inspeção e testes automatizados.
 
+## Doce Traço
+
+Puzzle de física em `/games/doce-traco`: o açúcar cai de um bico e o jogador desenha linhas com o dedo até a caneca certa. São 36 fases (28 da cozinha e 8 de Natal), com filtros de cor, gravidade, portais, linhas para apagar e até três estrelas. Só celular em retrato.
+
+O código fica em `src/games/doce-traco`:
+
+- `engine`: simulação do açúcar, sem React nem DOM e determinística por semente.
+- `levels`: fases como dados.
+- `testing`: uma solução por fase; os testes provam que todas são vencíveis dentro da meta.
+- `render`, `audio`, `input`: canvas 2D, música e efeitos sintetizados no navegador e toque.
+- `storage`: chave `meni-games:doce-traco`, versão 1, com estrelas e preferências de som.
+- `game.ts`: une tudo. O React só desenha a marcação (`components`) e chama `mountGame`, que devolve a função de encerrar.
+
+Regras e física em [docs/doce-traco/mecanicas.md](docs/doce-traco/mecanicas.md); fases, dificuldade e como criar uma nova em [docs/doce-traco/fases.md](docs/doce-traco/fases.md).
+
+```sh
+pnpm dificuldade:doce-traco 3   # mede a dificuldade da fase 3
+pnpm e2e:doce-traco             # vence todas as fases por toque; exige o site no ar e o Playwright global
+```
+
+Para medir quadros por segundo num celular, abra `/games/doce-traco#fps`.
+
 ## Sudoku: geração procedural e dificuldade
 
 Cada partida nasce de uma grade completa criada por backtracking com ordem aleatória de candidatos. O gerador embaralha as posições das pistas e tenta removê-las uma a uma. Uma busca com máscaras de bits e escolha da célula com menos candidatos conta soluções, interrompendo na segunda: apenas remoções que preservam **exatamente uma solução** são aceitas.
@@ -117,7 +141,7 @@ O carregamento acontece após a montagem para evitar diferenças de hidratação
 
 ## Verificação
 
-`pnpm test` cobre os motores dos quatro jogos e a consistência do catálogo, com o executor nativo do Node. Interface, toque e desempenho em aparelhos físicos ainda devem ser conferidos antes de uma publicação pública.
+`pnpm test` cobre os motores dos cinco jogos e a consistência do catálogo, com o executor nativo do Node. Interface, toque e desempenho em aparelhos físicos ainda devem ser conferidos antes de uma publicação pública.
 
 ## Prévia de compartilhamento
 
