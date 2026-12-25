@@ -1,6 +1,13 @@
 # Meni Games
 
-Jogos leves para uma pausa no dia. Aplicação mobile-first em português brasileiro, com identidade branca e rosa-bebê. O MVP inclui Sudoku completo; caça-palavras, memória e campo minado aparecem apenas no catálogo como próximos jogos.
+Jogos leves para uma pausa no dia. Aplicação mobile-first em português brasileiro, com identidade branca e rosa-bebê.
+
+| Jogo | Rota | Tipo |
+| --- | --- | --- |
+| Fuga da Cárie | `/games/cavity-escape` | Corrida infinita 3D (three.js) |
+| Sudoku | `/games/sudoku` | Quebra-cabeça |
+| Jogos de lógica | `/games/logic` | Quebra-cabeça |
+| Caça-palavras | `/games/word-search` | Quebra-cabeça |
 
 ## Executar
 
@@ -12,24 +19,69 @@ pnpm dev       # http://localhost:3000
 pnpm build     # produção
 pnpm start     # servir produção
 pnpm lint      # análise estática
-pnpm exec tsc --noEmit
+pnpm typecheck # TypeScript
+pnpm test      # testes dos motores e do catálogo
+pnpm assets:cavity-escape  # regera os modelos 3D da Fuga da Cárie
 ```
 
 ## Stack e arquitetura
 
 Next.js App Router (Webpack), React, TypeScript strict, Tailwind CSS 4, componentes shadcn/ui sobre Radix, Lucide e Nunito Sans. Sem backend, contas ou banco de dados.
 
-- `src/app`: rotas e layout; a home é um Server Component.
-- `src/lib/games`: catálogo tipado com nomes, descrições, ícones, rotas e disponibilidade.
-- `src/styles/tokens.css`: tokens semânticos de cores e tipografia.
-- `src/components/ui`: botão e diálogo acessível compartilhados.
-- `src/features/sudoku/engine`: geração, resolução, avaliação lógica e validação, independentes de React.
-- `src/features/sudoku/state`: reducer e histórico de ações.
-- `src/features/sudoku/storage`: armazenamento versionado e validação de dados.
-- `src/features/sudoku/hooks`: integração do estado, relógio e persistência.
-- `src/features/sudoku/components`: tabuleiro, controles e experiência de jogo.
+A plataforma não conhece as regras de nenhum jogo, e nenhum jogo importa outro:
 
-## Geração procedural e dificuldade
+```
+src/
+  app/                      home, layout e a rota única games/[gameId]
+  platform/
+    catalog/                contrato GameManifest, catálogo e carregador sob demanda
+    storage/                armazenamento local versionado
+    runtime/                peças para jogos em tempo real: laço de quadros, gestos, som sintetizado, qualidade adaptativa
+  components/ui/            botão e diálogo acessível compartilhados
+  games/<id>/               um módulo por jogo
+    manifest.ts             nome, textos, categoria, ícone e ilustração
+    index.ts                componente do jogo (export default)
+    engine/                 regras puras, sem React nem DOM, com testes
+    components/  storage/   interface e persistência
+scripts/<id>/               geração de assets
+public/games/<id>/          assets do jogo
+```
+
+A home, as rotas e os metadados saem do catálogo. Cada jogo vira um pacote separado: abrir o Sudoku não baixa o motor 3D.
+
+## Adicionar outro jogo
+
+1. Crie `src/games/<id>/` com `manifest.ts` (objeto `GameManifest`) e `index.ts` (export default do componente).
+2. Inclua o manifesto em `src/platform/catalog/registry.ts`. A posição na lista é a ordem na home.
+3. Inclua uma linha em `src/platform/catalog/GameLoader.tsx` com `dynamic(() => import('@/games/<id>'))`.
+
+A rota `/games/<id>` passa a existir sozinha. `pnpm test` acusa se faltar algum passo. Para jogos em tela cheia, use `immersive: true` no manifesto; para uma nova seção na home, acrescente a categoria em `types.ts` e `registry.ts`. Regras e estado ficam em `engine/`; só suba algo para `platform/` quando um segundo jogo precisar.
+
+## Fuga da Cárie
+
+Corrida infinita em três faixas: uma criança foge do Monstro da Cárie. A Dra. Estrela, dentista e mensageira da Fada do Dente, está do lado dela: entrega os poderes na pista, voa junto quando a criança ganha asas e, se o monstro a alcança, chega para espantá-lo com a varinha.
+
+**Tom da história.** A dentista é sempre aliada. O perigo vem do monstro e dos doces enfeitiçados por ele. O caminho sai do mundo dos doces, cruza a cidade e chega à clínica, que é o refúgio. Vale manter essa regra em textos, cenas e sons novos.
+
+| Gesto | Teclado | Ação |
+| --- | --- | --- |
+| Deslizar para os lados | ← → ou A D | Trocar de faixa |
+| Deslizar para cima | ↑ ou W | Pular |
+| Deslizar para baixo | ↓ ou S | Rolar; no ar, descer rápido |
+| Tocar duas vezes | Espaço | Usar a prancha-escova |
+| Botão de pausa | P ou Esc | Pausar |
+
+**Regras.** Bater de frente em algo pesado (bolo, refrigerante, máquina de chicletes, trem) encerra a corrida. Bater em algo leve (bengala doce, barra de chocolate, barreira) ou na lateral de um trem é um tropeço: o monstro chega perto por 5,5 s, e um segundo tropeço nesse tempo é o fim. Rampas levam ao teto dos trens-pasta. Poderes: ímã, tênis de chiclete (super pulo), sorriso 2× e asas da Fada (voo). A prancha-escova absorve uma batida. Moedas compram melhorias e personagens; completar três missões sobe o multiplicador de pontos.
+
+**Motor (`engine/`).** Simulação pura e determinística por semente. A velocidade depende só da distância, então o gerador mede o espaço entre obstáculos em tempo de reação (1,15 s no início, nunca menos de 0,7 s). Toda seção mantém uma faixa-caminho que nunca recebe um bloqueio. Um robô (`bot.ts`) prova isso nos testes, percorrendo pistas inteiras sem tropeçar, inclusive na velocidade máxima.
+
+**Renderização (`render/`).** three.js com três materiais compartilhados e cores por vértice, sem texturas. Um ajuste no vertex shader curva o horizonte. Moedas e partículas são instanciadas. Se o aparelho não mantém 45 quadros por segundo, a resolução cai e depois as sombras são desligadas. `game.ts` une simulação, palco e som, e não conhece React.
+
+**Assets.** Os modelos `.glb` em `public/games/cavity-escape/models` são originais, gerados por `scripts/cavity-escape`. Para trocar um deles por um modelo do Blender, mantenha o nome do arquivo, a escala em metros, os materiais `matte`, `gloss` ou `glow` e, nos personagens, os nomes dos nós articulados (`hips`, `torso`, `head`, `armL`…). Rodar o script regrava todos os arquivos. Músicas e efeitos são sintetizados no navegador.
+
+**Progresso.** Chave `meni-games:cavity-escape` no `localStorage`. Em desenvolvimento, `window.cavityEscape` expõe o jogo para inspeção e testes automatizados.
+
+## Sudoku: geração procedural e dificuldade
 
 Cada partida nasce de uma grade completa criada por backtracking com ordem aleatória de candidatos. O gerador embaralha as posições das pistas e tenta removê-las uma a uma. Uma busca com máscaras de bits e escolha da célula com menos candidatos conta soluções, interrompendo na segunda: apenas remoções que preservam **exatamente uma solução** são aceitas.
 
@@ -45,7 +97,7 @@ Os comandos usam Webpack para empacotar o Web Worker como JavaScript executável
 
 Há um limite de 60 candidatos por pedido e de passos no avaliador. A interface usa Web Worker, mostra carregamento e oferece nova tentativa em caso de falha, sem substituir a partida anterior. Um limite adicional de 45 segundos encerra o worker em dispositivos muito lentos. Não há fallback para um tabuleiro fixo nem para outro nível. Identificador, solução e distribuição de pistas são novos a cada geração.
 
-## Jogabilidade
+## Sudoku: jogabilidade
 
 Selecione uma célula e use o teclado numérico. As pistas originais são protegidas. Linhas, colunas, blocos, números iguais, seleção e conflitos recebem destaques distintos. O destaque de conflitos pode ser desativado nas configurações.
 
@@ -57,21 +109,15 @@ A exibição do tempo vem desativada por padrão e pode ser habilitada em **Conf
 
 O relógio usa tempo monotônico, em vez de contar intervalos, para evitar drift. Pausa explícita, aba oculta e conclusão interrompem a contagem. Ao retornar ao site, a partida aguarda a opção de continuar.
 
-## Persistência
+## Sudoku: persistência
 
 O `localStorage` usa a chave `meni-games:sudoku` com versão 1. Salva identificador, pistas, solução, entradas, notas, dificuldade, tempo acumulado, pausa, status, seleção, modo de notas, preferência de conflitos e históricos. A persistência ocorre após mudanças de estado, inclusive atualizações do relógio.
 
 O carregamento acontece após a montagem para evitar diferenças de hidratação. Dados inválidos são descartados com segurança e versões desconhecidas não são interpretadas como o formato atual. Falhas de acesso ou quota são informadas na interface. Restaurar mantém o tabuleiro original e não aciona o gerador. O progresso fica apenas no navegador e pode ser perdido se seus dados forem apagados.
 
-## Adicionar outro jogo
+## Verificação
 
-Inclua metadados em `src/lib/games/registry.ts`, implemente uma rota em `src/app/games/<id>` e mantenha regras/estado em `src/features/<id>`. Marque como disponível somente quando a rota estiver pronta. Não é necessário alterar o motor do Sudoku nem criar um motor universal.
-
-## Verificação e próximos passos
-
-Sem frameworks ou suites de testes automatizados, conforme o escopo. Validação por build de produção, TypeScript, lint e autochecagens temporárias de geração, estado e persistência. O layout usa tabuleiro quadrado, largura fluida, áreas seguras e controles que permitem rolagem natural em telas baixas. A experiência em aparelhos físicos ainda deve ser conferida antes de uma publicação pública.
-
-Roadmap: novos módulos de caça-palavras, memória, campo minado, 2048 e jogo da velha; explicações didáticas das dicas; calibração da dificuldade com jogadores reais.
+`pnpm test` cobre os motores dos quatro jogos e a consistência do catálogo, com o executor nativo do Node. Interface, toque e desempenho em aparelhos físicos ainda devem ser conferidos antes de uma publicação pública.
 
 ## Prévia de compartilhamento
 
