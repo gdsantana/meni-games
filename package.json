@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "assets:dentist-escape": "tsx scripts/dentist-escape/build-models.ts"
+    "assets:cavity-escape": "tsx scripts/cavity-escape/build-models.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^5.3.0",

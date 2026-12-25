@@ -4,7 +4,7 @@ Jogos leves para uma pausa no dia. Aplicação mobile-first em português brasil
 
 | Jogo | Rota | Tipo |
 | --- | --- | --- |
-| Fuga da Dentista | `/games/dentist-escape` | Corrida infinita 3D (three.js) |
+| Fuga da Cárie | `/games/cavity-escape` | Corrida infinita 3D (three.js) |
 | Sudoku | `/games/sudoku` | Quebra-cabeça |
 | Jogos de lógica | `/games/logic` | Quebra-cabeça |
 | Caça-palavras | `/games/word-search` | Quebra-cabeça |
@@ -21,7 +21,7 @@ pnpm start     # servir produção
 pnpm lint      # análise estática
 pnpm typecheck # TypeScript
 pnpm test      # testes dos motores e do catálogo
-pnpm assets:dentist-escape  # regera os modelos 3D da Fuga da Dentista
+pnpm assets:cavity-escape  # regera os modelos 3D da Fuga da Cárie
 ```
 
 ## Stack e arquitetura
@@ -57,9 +57,11 @@ A home, as rotas e os metadados saem do catálogo. Cada jogo vira um pacote sepa
 
 A rota `/games/<id>` passa a existir sozinha. `pnpm test` acusa se faltar algum passo. Para jogos em tela cheia, use `immersive: true` no manifesto; para uma nova seção na home, acrescente a categoria em `types.ts` e `registry.ts`. Regras e estado ficam em `engine/`; só suba algo para `platform/` quando um segundo jogo precisar.
 
-## Fuga da Dentista
+## Fuga da Cárie
 
-Corrida infinita em três faixas: uma criança foge da Dra. Tira-Dente, que quer arrancar seus dentes com um boticão gigante.
+Corrida infinita em três faixas: uma criança foge do Monstro da Cárie. A Dra. Estrela, dentista e mensageira da Fada do Dente, está do lado dela: entrega os poderes na pista, voa junto quando a criança ganha asas e, se o monstro a alcança, chega para espantá-lo com a varinha.
+
+**Tom da história.** A dentista é sempre aliada. O perigo vem do monstro e dos doces enfeitiçados por ele. O caminho sai do mundo dos doces, cruza a cidade e chega à clínica, que é o refúgio. Vale manter essa regra em textos, cenas e sons novos.
 
 | Gesto | Teclado | Ação |
 | --- | --- | --- |
@@ -69,15 +71,15 @@ Corrida infinita em três faixas: uma criança foge da Dra. Tira-Dente, que quer
 | Tocar duas vezes | Espaço | Usar a prancha-escova |
 | Botão de pausa | P ou Esc | Pausar |
 
-**Regras.** Bater de frente em algo pesado (cadeira, armário, trem) encerra a corrida. Bater em algo leve (escova, radiografia, barreira) ou na lateral de um trem é um tropeço: a dentista chega perto por 5,5 s, e um segundo tropeço nesse tempo é o fim. Rampas levam ao teto dos trens-pasta. Poderes: ímã, tênis de chiclete (super pulo), sorriso 2× e asas da Fada (voo). A prancha-escova absorve uma batida. Moedas compram melhorias e personagens; completar três missões sobe o multiplicador de pontos.
+**Regras.** Bater de frente em algo pesado (bolo, refrigerante, máquina de chicletes, trem) encerra a corrida. Bater em algo leve (bengala doce, barra de chocolate, barreira) ou na lateral de um trem é um tropeço: o monstro chega perto por 5,5 s, e um segundo tropeço nesse tempo é o fim. Rampas levam ao teto dos trens-pasta. Poderes: ímã, tênis de chiclete (super pulo), sorriso 2× e asas da Fada (voo). A prancha-escova absorve uma batida. Moedas compram melhorias e personagens; completar três missões sobe o multiplicador de pontos.
 
 **Motor (`engine/`).** Simulação pura e determinística por semente. A velocidade depende só da distância, então o gerador mede o espaço entre obstáculos em tempo de reação (1,15 s no início, nunca menos de 0,7 s). Toda seção mantém uma faixa-caminho que nunca recebe um bloqueio. Um robô (`bot.ts`) prova isso nos testes, percorrendo pistas inteiras sem tropeçar, inclusive na velocidade máxima.
 
 **Renderização (`render/`).** three.js com três materiais compartilhados e cores por vértice, sem texturas. Um ajuste no vertex shader curva o horizonte. Moedas e partículas são instanciadas. Se o aparelho não mantém 45 quadros por segundo, a resolução cai e depois as sombras são desligadas. `game.ts` une simulação, palco e som, e não conhece React.
 
-**Assets.** Os modelos `.glb` em `public/games/dentist-escape/models` são originais, gerados por `scripts/dentist-escape`. Para trocar um deles por um modelo do Blender, mantenha o nome do arquivo, a escala em metros, os materiais `matte`, `gloss` ou `glow` e, nos personagens, os nomes dos nós articulados (`hips`, `torso`, `head`, `armL`…). Rodar o script regrava todos os arquivos. Músicas e efeitos são sintetizados no navegador.
+**Assets.** Os modelos `.glb` em `public/games/cavity-escape/models` são originais, gerados por `scripts/cavity-escape`. Para trocar um deles por um modelo do Blender, mantenha o nome do arquivo, a escala em metros, os materiais `matte`, `gloss` ou `glow` e, nos personagens, os nomes dos nós articulados (`hips`, `torso`, `head`, `armL`…). Rodar o script regrava todos os arquivos. Músicas e efeitos são sintetizados no navegador.
 
-**Progresso.** Chave `meni-games:dentist-escape` no `localStorage`. Em desenvolvimento, `window.dentistEscape` expõe o jogo para inspeção e testes automatizados.
+**Progresso.** Chave `meni-games:cavity-escape` no `localStorage`. Em desenvolvimento, `window.cavityEscape` expõe o jogo para inspeção e testes automatizados.
 
 ## Sudoku: geração procedural e dificuldade
 

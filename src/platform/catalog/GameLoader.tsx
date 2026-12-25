@@ -8,7 +8,7 @@ import type { ComponentType } from 'react';
  * As chamadas a `dynamic` precisam ser literais para o empacotador separar os arquivos.
  */
 const loaders: Record<string, ComponentType> = {
-  'dentist-escape': dynamic(() => import('@/games/dentist-escape'), { ssr: false, loading: () => <p role="status" className="grid min-h-dvh place-items-center bg-[#bfe9ff] font-bold text-[#24506b]">Abrindo a clínica…</p> }),
+  'cavity-escape': dynamic(() => import('@/games/cavity-escape'), { ssr: false, loading: () => <p role="status" className="grid min-h-dvh place-items-center bg-[#ffd9e6] font-bold text-[#3a2140]">Chamando a Fada do Dente…</p> }),
   logic: dynamic(() => import('@/games/logic')),
   sudoku: dynamic(() => import('@/games/sudoku')),
   'word-search': dynamic(() => import('@/games/word-search')),
